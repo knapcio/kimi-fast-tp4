@@ -1,0 +1,48 @@
+[package]
+name = "kimi-serve"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/knapcio/kimi-fast"
+readme = "../README.md"
+publish = false
+description = "Standalone OpenAI-compatible HTTP frontend for libkimi_fast.so"
+
+[[bin]]
+name = "kimi-serve"
+path = "src/main.rs"
+
+[lib]
+name = "kimi_serve"
+path = "src/lib.rs"
+
+[features]
+# Image input: PNG through libpng (libpng-dev, libpng-config), JPEG through the vendored stb_image decoder (no system
+# library). On by default; images are accepted only when the engine reports vision (a vision.kimi pack next to the
+# rank-0 pack). --no-default-features builds the text-only front.
+default = ["KIMI_VISION"]
+KIMI_VISION = ["dep:cc", "dep:base64", "dep:kimi-png", "dep:xxhash-rust"]
+
+[build-dependencies]
+cc = { version = "1", optional = true }
+
+[dependencies]
+xxhash-rust = { version = "0.8", features = ["xxh64"], optional = true }
+base64 = { version = "0.13", optional = true }
+kimi-png = { path = "png", optional = true }
+bytes = "1"
+futures-util = "0.3"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokenizers = { version = "0.22", default-features = false, features = ["unstable_wasm"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
