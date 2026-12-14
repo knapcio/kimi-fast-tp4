@@ -287,6 +287,4 @@ See [running.md](running.md#7-optional-l2-nvme-prefix-cache) for privacy, retent
 |---|---|
 | [TP4-ARCHITECTURE.md](TP4-ARCHITECTURE.md) | Offline memory-budget derivation, simulator envelope, and EP4 vs TP4 analysis |
 | [DISK-STREAMING-ARCHITECTURE.md](DISK-STREAMING-ARCHITECTURE.md) | Survey of NVMe MoE streaming literature and GB10 streaming trade-offs |
-| [TP4-STREAMING-BACKLOG.md](TP4-STREAMING-BACKLOG.md) | Top 20 vetted streaming and capacity optimizations, plus rejected ideas |
-| [TP6-TO-TP4-DEEP-AUDIT.md](TP6-TO-TP4-DEEP-AUDIT.md) | Subsystem-by-subsystem `kimi-fast` TP6 → TP4 migration map |
 | [spark_nvme_measured_20261214.md](../results/spark_nvme_measured_20261214.md) | Live 4-Spark measurements: NVMe MDTS, `READ_FIXED`, sequential bandwidth and APST latency cliffs |
