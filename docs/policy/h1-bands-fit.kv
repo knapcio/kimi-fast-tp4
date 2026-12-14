@@ -1,0 +1,32 @@
+# H1: cost by context band, gates on. These are the band build's defaults (survey section 2 fit of the v1.5.0 logs,
+# ms = a + b * launched rows; step_ms is the cost at 6 launched rows), written out so an arm log shows them.
+# Replace them with the calibration arm's table (scripts/step_trace_dump.py prints step time by band and rows).
+horizon.bands=1
+horizon.band_edge.0=2048
+horizon.band_edge.1=8192
+horizon.band_edge.2=32768
+# < 2K: 56.9 + 4.51 r; measured 8-row cell 95.1, its +2.12 ms excess carried to 9..16 rows
+horizon.band.0.step_ms=83.96
+horizon.band.0.row_ms=4.51
+horizon.band.0.ms.8=95.1
+horizon.band.0.ms.10=104.12
+horizon.band.0.ms.12=113.14
+horizon.band.0.ms.16=131.18
+# 2K-8K: 71.4 + 6.17 r
+horizon.band.1.step_ms=108.42
+horizon.band.1.row_ms=6.17
+# 8K-32K: no logged steps; midway between the neighbours, 73.95 + 7.085 r
+horizon.band.2.step_ms=116.46
+horizon.band.2.row_ms=7.085
+# >= 32K: 76.5 + 8.0 r; measured 8-row cell 146.6, its +6.1 ms excess carried to 9..16 rows
+horizon.band.3.step_ms=124.5
+horizon.band.3.row_ms=8.0
+horizon.band.3.ms.8=146.6
+horizon.band.3.ms.9=154.6
+horizon.band.3.ms.10=162.6
+horizon.band.3.ms.11=170.6
+horizon.band.3.ms.12=178.6
+horizon.band.3.ms.13=186.6
+horizon.band.3.ms.14=194.6
+horizon.band.3.ms.15=202.6
+horizon.band.3.ms.16=210.6

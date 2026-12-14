@@ -1,0 +1,7 @@
+# H2 (AD-4): band table of the build (h1-bands-fit.kv), no fixed gates: the horizon verifies the row count with the
+# highest modelled tokens per ms, up to 16 rows, and goes above 6 rows only with a 2 % better J.
+# Run with KIMI_FAST_SPEC_BUDGET=16 (kimi-serve --tree-budget 16) on every rank so the drafter builds 16 candidates.
+horizon.bands=1
+horizon.j_only=1
+horizon.extend_margin=0.02
+horizon.max_rows=16
