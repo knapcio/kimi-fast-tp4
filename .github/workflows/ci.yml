@@ -67,8 +67,8 @@ jobs:
 
       - name: Verify test & gate script syntax
         run: |
-          python3 -m py_compile scripts/ci_guard.py scripts/check_invariants.py scripts/check_gate_result.py
-          bash -n scripts/run_gate.sh
+          python3 -m py_compile scripts/ci_guard.py scripts/check_invariants.py scripts/check_gate_result.py scripts/build_tp4_boot_meta.py
+          bash -n scripts/run_gate.sh scripts/tp4_cluster_start.sh scripts/tp4_cluster_stop.sh tools/spark_nvme_bench.sh
 
       - name: Run check_invariants self-test (offline fake servers)
         run: python3 scripts/check_invariants.py --self-test

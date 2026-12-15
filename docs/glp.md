@@ -60,12 +60,16 @@ The lab test checks exact directions from synthetic data, invalid records, and a
 
 ## Server configuration
 
-Build the library and Rust front from the same checkout. GLP is off by default. To preview
-the arguments for all six ranks locally, use the dry run below. The absolute path is on each node.
-The path, revision and example name below are placeholders.
+Build the library (with `KIMI_VISION=0`, since GLP is text-only) and Rust front from the same checkout.
+GLP is off by default. Stage the same `.gguf` vector at an identical absolute path on all 4 ranks and pass
+the three flags to `kimi-serve` on every rank (or via `EXTRA_ARGS` in `scripts/tp4_cluster_start.sh`).
+The path, revision and example name below are placeholders:
 
 ```sh
-bash scripts/cluster_6x.sh --dry-run start \
+./build/kimi-serve \
+  --model-dir /path/to/model \
+  --pack-dir /path/to/tp4-pack \
+  --rank "$RANK" --world-size 4 \
   --glp /vectors/example.gguf \
   --glp-base kindlingai/Kimi-K3.1-Pro-exlr8-k1p5@REVISION \
   --glp-alpha 0

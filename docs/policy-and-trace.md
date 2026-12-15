@@ -118,10 +118,9 @@ python3 scripts/step_trace_dump.py /tmp/arm.ktrace --jsonl /tmp/arm.jsonl
 
 ## Cluster runs
 
-Policy files and `KIMI_FAST_SPEC_BUDGET` must be the same on every rank (copy the file to each node, same path); the
-trace path matters on rank 0 only. Through `scripts/cluster_6x.sh`, put them in the config's `CLUSTER_ENV` array, e.g.
-`CLUSTER_ENV=(KIMI_FAST_POLICY=/opt/kimi/h1.kv KIMI_FAST_TRACE=/tmp/h1.ktrace)`, or pass `--policy-file` /
-`--step-trace` to `kimi-serve`. Check the boot log: rank 0 lists every knob and `policy hash=0x...`, the other ranks
+Policy files and `KIMI_FAST_SPEC_BUDGET` must be the same on every rank (copy the file to each node at the same path);
+the trace path matters on rank 0 only. Export `KIMI_FAST_POLICY=/opt/kimi/h1.kv` and `KIMI_FAST_TRACE=/tmp/h1.ktrace`
+in each rank's environment, or pass `--policy-file` / `--step-trace` directly to `kimi-serve`. Check the boot log: rank 0 lists every knob and `policy hash=0x...`, the other ranks
 print the same hash, and `step trace -> <path>` confirms the trace (a library without the switch ignores both
 variables silently, so a missing line means the wrong library).
 

@@ -1,6 +1,6 @@
 # GB10 NVMe Hardware Calibration Report — `Spark_01..Spark_04` (2026-12-14)
 
-Real hardware measurements collected across all 4 NVIDIA DGX Spark (GB10 ARM64) nodes using the zero-dependency raw Linux `io_uring` + `O_DIRECT` + `FIEMAP` benchmark ([spark_nvme_raw_bench.cpp](../tools/spark_nvme_raw_bench.cpp)) on the live `92.37 GiB` `rank*.kimi` pack files.
+Real hardware measurements collected across all 4 NVIDIA DGX Spark (GB10 ARM64) nodes using a raw Linux `io_uring` + `O_DIRECT` + `FIEMAP` microbenchmark (see also [spark_nvme_bench.sh](../tools/spark_nvme_bench.sh)) on the live `rank*.kimi` pack files.
 
 ---
 
@@ -46,7 +46,7 @@ All measurements use `O_DIRECT` random reads of `1520 KiB` (`1,556,480 B`, 4 KiB
 2. **Why `4 x 380 KiB` is killed:**
    - `380 KiB = 2 x 128 KiB + 124 KiB` is **not** a multiple of the `128 KiB` MDTS. Every `380 KiB` SQE is still split by the kernel into `2 x 128 KiB + 1 x 124 KiB` ragged chunks, multiplying split overhead by 4x without aligning to MDTS.
    - Measured slower across all depths: `434.4 us` at `k=1` (vs `348.9 us` for `12x128K`), `597 us` at `k=2` (vs `423.8 us` for `1x1520K`), `868 us` at `k=4` (vs `697.8 us` for `1x1520K`).
-   - Retained in [tp4_nvme_engine.hpp](../proto/tp4_nvme_engine.hpp) **only** as an explicit option for unit tests (`ExpertReadMode::kStriped4x380k`).
+   - Dropped from the production streaming runtime ([`src/tp4_streaming_runtime.hpp`](../src/tp4_streaming_runtime.hpp)), which uses MDTS-aligned `12 x 128 KiB` at `k=1` and `1 x 1520 KiB` `READ_FIXED` at `k >= 2`.
 3. **Why `1 x 1520 KiB READ_FIXED` wins at `k >= 2`:**
    - At `k >= 2`, submitting `k` registered `1520 KiB` `IORING_OP_READ_FIXED` SQEs already saturates controller parallelism (`12 * k` internal MDTS transfers) without inflating SQE/CQE ring traffic by 12x.
    - `IORING_REGISTER_BUFFERS` + `IORING_OP_READ_FIXED` eliminates per-I/O page pinning and beats unfixed `IORING_OP_READ` by **`-100 to -200 us`** at `k = 4..8`, reaching **`9.0–9.7 GB/s`** random read bandwidth!
@@ -78,7 +78,7 @@ Measured first `1520 KiB` `O_DIRECT` read latency after controlled idle gaps (`p
 | **`25 ms`** | **`875–1,284 us`** (~1,069 us midpoint) | **`+500 to +950 us`** | **Stage-1 APST transition** |
 | **`120 ms`** | **`10,033–10,414 us`** | **`+10.0 ms` cliff** | **Stage-2 deep APST sleep** |
 
-- **Action taken:** The original `25 ms` keepalive interval was **already inside Stage-1 APST** (`+500–950 us` latency penalty!). Default `NvmeKeepaliveGuard::kDefaultKeepaliveIntervalMs` in [tp4_nvme_engine.hpp](../proto/tp4_nvme_engine.hpp) has been tightened from `25 ms` to **`10 ms`** (target operating band: **`8–10 ms`**).
+- **Action taken:** The original `25 ms` keepalive interval was **already inside Stage-1 APST** (`+500–950 us` latency penalty!). The production keepalive in [`src/tp4_streaming_runtime.hpp`](../src/tp4_streaming_runtime.hpp) runs at **`7 ms`** (`KIMI_TP4_NVME_KEEPALIVE_MS=7`), safely below the Stage-1 APST boundary.
 
 ---
 
@@ -97,4 +97,4 @@ Using the exact worst-rank piecewise-linear lookup across `Spark_01..Spark_04` (
 | `+ Shadow Cold-Router (65% rec, ceiling)` (`#20`) | 25.72 -> **26.08 tok/s** *(97.6% Oracle)* | — | 35.09 -> **35.39 tok/s** *(97.3% Oracle)* | — |
 | **All-RAM Oracle (`896/896` ceiling)** | **26.72 tok/s** | 26.72 tok/s | **36.37 tok/s** | 36.37 tok/s |
 
-Full JSON output: [tp4_fable_top20_sim.json](./tp4_fable_top20_sim.json).
+Live end-to-end 4× Spark `speedbench quick` measurements from the released engine are in [kimi_fast_tp4_default_quick.json](./kimi_fast_tp4_default_quick.json) and [kimi_fast_tp4_turbo_quick.json](./kimi_fast_tp4_turbo_quick.json).

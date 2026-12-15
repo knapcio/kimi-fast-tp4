@@ -281,10 +281,11 @@ See [running.md](running.md#7-optional-l2-nvme-prefix-cache) for privacy, retent
 
 ---
 
-### 7. Deep-Dive Documents
+### 7. Related Documents
 
 | Document | Contents |
 |---|---|
-| [TP4-ARCHITECTURE.md](TP4-ARCHITECTURE.md) | Offline memory-budget derivation, simulator envelope, and EP4 vs TP4 analysis |
-| [DISK-STREAMING-ARCHITECTURE.md](DISK-STREAMING-ARCHITECTURE.md) | Survey of NVMe MoE streaming literature and GB10 streaming trade-offs |
+| [running.md](running.md) | Hardware prerequisites, packing, build flags, presets and cluster launch |
+| [quality.md](quality.md) | Precision contract, `--turbo` trade-offs, quality guard and verification suites |
+| [glp.md](glp.md) | Optional Weightless GLP runtime residual steering |
 | [spark_nvme_measured_20261214.md](../results/spark_nvme_measured_20261214.md) | Live 4-Spark measurements: NVMe MDTS, `READ_FIXED`, sequential bandwidth and APST latency cliffs |
